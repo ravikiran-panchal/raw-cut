@@ -96,7 +96,7 @@ def wizard(step):
         angles = False
         if len(files) > 1:
             angles = _ask("Are these cameras of the SAME moment, like podcast host and guest cams? (y/n)", "n").lower().startswith("y")
-        lang = _ask("Language: auto, en, hi, or another code", "auto")
+        lang = _ask("Language: auto (one language), en (English or Hinglish), hi, or another code", "auto")
         target = float(_ask("Target length in seconds", "60"))
         first = Path(files[0])
         job = first.parent / f"{first.stem}_rawcut"
