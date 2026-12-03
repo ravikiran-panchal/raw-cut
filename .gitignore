@@ -1,0 +1,11 @@
+# tools and models ship in the Releases zip, not in git
+mac/tools/
+windows/tools/
+models/*.bin
+_tests/
+_build/
+dist/
+.last_job
+__pycache__/
+*.pyc
+.DS_Store

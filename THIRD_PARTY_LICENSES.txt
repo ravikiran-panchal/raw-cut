@@ -1,0 +1,25 @@
+raw-cut bundles these tools in its Releases download. Each keeps its own licence. raw-cut's own code is MIT
+(LICENSE). If you redistribute the bundle, keep this file and the licence files in the tools folders.
+
+FFmpeg / FFprobe
+  https://ffmpeg.org  ·  licence: GPL v3 for the builds bundled here (they include libx264).
+  Source code: https://ffmpeg.org/download.html#get-sources
+  Mac build: https://ffmpeg.martin-riedl.de  ·  Windows build: https://www.gyan.dev/ffmpeg/builds/
+  raw-cut runs FFmpeg as a separate program; it does not link to it.
+
+whisper.cpp and ggml (whisper-cli and its libraries)
+  https://github.com/ggml-org/whisper.cpp  ·  MIT licence.
+
+OpenAI Whisper model weights (ggml-small.bin, converted by the whisper.cpp project)
+  https://github.com/openai/whisper  ·  MIT licence.
+  https://huggingface.co/ggerganov/whisper.cpp
+
+LLVM OpenMP runtime (libomp, Mac bundle only)
+  https://openmp.llvm.org  ·  Apache License 2.0 with LLVM exceptions.
+
+Python (python-build-standalone)
+  https://github.com/astral-sh/python-build-standalone  ·  Python Software Foundation License, plus the
+  licences of its bundled libraries (listed inside the python folder).
+
+NumPy  ·  BSD 3-Clause  ·  https://numpy.org
+Pillow ·  MIT-CMU (HPND)  ·  https://python-pillow.org

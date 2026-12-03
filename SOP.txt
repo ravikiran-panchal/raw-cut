@@ -1,0 +1,139 @@
+RAW-CUT: STANDARD OPERATING PROCEDURE (for editors)
+=====================================================
+
+What it does
+------------
+You give it raw footage: one talking-head video, several clips from one camera, or podcast camera files
+(host cam + guest cam). It gives you back a tight content cut, under a minute by default:
+  - fumbles, false starts and dead takes are removed
+  - the best take of every line is picked by its words AND the speaker's face, and how it flows into the next cut
+  - the strongest moments from anywhere in the recording are put in story order, with a hook first
+  - every crucial piece of information is kept
+You get an MP4 (same frame size as your footage, 100 %, nothing resized) and a Premiere Pro XML to finish
+the edit in (B-roll, captions, zooms, music: that's still your job).
+
+What's in the folder
+--------------------
+  SOP.txt              this guide (for you)
+  README_FOR_CLAUDE.md setup notes for Claude Code
+  SKILL.md             the method Claude follows (you upload this to Claude chat, see step 3)
+  engine/              the programs (don't change)
+  mac/                 Mac launchers + bundled tools
+  windows/             Windows launchers + bundled tools
+  models/              the speech-recognition model
+
+
+STEP 1. INSTALL (once)
+----------------------
+Download raw-cut.zip from the project's GitHub "Releases" page (not the green "Code" button: that copy
+has no tools inside). Unzip it somewhere permanent, for example Documents/raw-cut.
+
+MAC (Apple Silicon: M1, M2, M3, M4)
+  1. Open the raw-cut/mac folder.
+  2. The first time only, Mac will block the launchers because they're downloaded files:
+       Right-click "1 - Prepare.command" > Open > Open.
+     If it still refuses: System Settings > Privacy & Security > scroll down > "Open Anyway".
+     Or in Terminal, once:   xattr -dr com.apple.quarantine ~/Documents/raw-cut
+     (change the path to wherever you unzipped it)
+  3. If a tool inside ("ffmpeg", "whisper-cli") is also blocked, use the same "Open Anyway" button, or the
+     xattr line above.
+  Intel Mac: the bundled tools are for Apple Silicon. Install Homebrew (brew.sh), then in Terminal:
+       brew install ffmpeg whisper-cpp python
+       python3 -m pip install numpy pillow
+  and the launchers will use those instead.
+
+WINDOWS (10 or 11, 64-bit)
+  1. Open the raw-cut\windows folder.
+  2. Double-click "1 - Prepare.bat". If Windows shows "Windows protected your PC":
+       More info > Run anyway.
+  Nothing else to install.
+
+If you got the folder from "git clone" instead of the Releases zip, the tools aren't inside. Either
+download the Releases zip, or install them manually:
+  Mac:     bash mac/install_tools.sh          (Terminal, from the raw-cut folder)
+  Windows: right-click windows\install_tools.ps1 > Run with PowerShell
+  Manual, any system: put these in mac/tools/bin (or windows\tools\bin):
+     ffmpeg + ffprobe   https://ffmpeg.org/download.html
+     whisper-cli        https://github.com/ggml-org/whisper.cpp/releases
+  put ggml-small.bin in models/   https://huggingface.co/ggerganov/whisper.cpp (file: ggml-small.bin)
+  and install Python 3.10+ with:  pip install numpy pillow
+
+
+STEP 2. PREPARE YOUR FOOTAGE
+----------------------------
+  1. Double-click  "1 - Prepare"  (mac/ or windows/).
+  2. Drag your video file(s) into the window, press Enter.
+       - Several files? It asks whether they're cameras of the SAME moment (podcast cams: answer y)
+         or separate clips/takes from one camera (answer n). For clips, drag them in the order they were shot.
+  3. Language: press Enter for auto. Hindi or Hinglish speakers: "hi" gives Hindi script, "en" gives
+     English letters.
+  4. Target length: press Enter for 60 seconds, or type another number.
+  5. Wait. Roughly 1-3 minutes per 10 minutes of footage on a recent Mac; slower on older PCs.
+  It makes a job folder next to your video, called  <video name>_rawcut,  and opens its  for_claude  folder.
+
+
+STEP 3. LET CLAUDE MAKE THE CUT
+-------------------------------
+A) With Claude Code (paid plan, desktop app or terminal)
+   Open Claude Code in the raw-cut folder and type:
+       raw-cut the job at <path to the _rawcut folder>
+   Claude reads everything, writes the cut, builds it, checks it and gives you the files. Skip to step 6.
+
+B) With Claude chat (free plan, claude.ai)
+   1. Start a new chat.
+   2. Upload SKILL.md (from the raw-cut folder). If your Claude has Settings > Capabilities > Skills, you can
+      instead upload raw-cut-skill.zip there once, and skip this every time after.
+   3. Upload everything in the job's  for_claude  folder: transcript.md, takes.md and the images in sheets/.
+      If the chat won't take them all at once, send the rest in the next message.
+   4. Type what you want, for example:
+        Make a raw cut under 60 seconds for Instagram. Must keep: the price and the launch date.
+   5. Claude may ask a question or two, then replies with a block of text called cut.json.
+      Click the block's copy button (or download it), and save it as a file named  cut.json  inside
+      the job's _rawcut folder (next to job.json).
+      (If you download it and it lands in Downloads, step 4 finds it there and asks to use it.)
+   6. If Claude asks for "extra stills" for some line numbers, double-click "Extra stills", paste the
+      numbers, and upload the new images.
+   Note: even if your video is small enough to upload to the chat, Claude chat can't time the words in
+   audio, so step 2 always runs on your computer.
+
+
+STEP 4. BUILD THE CUT
+---------------------
+  Double-click  "2 - Build cut",  press Enter to use the last job (or drag the job folder in).
+  It makes, in the job's output folder:
+     <title>_v01.mp4         the cut, 100 % scale, same size as your footage
+     <title>_v01.xml         for Premiere Pro
+     <title>_v01_report.md   every cut with its timecodes and why it's there
+  If it says OVER TARGET, tell Claude: it will shorten the cut.json.
+
+
+STEP 5. CHECK THE CUT (free plan: do this before you trust it)
+--------------------------------------------------------------
+  Double-click  "3 - Check cut".  It listens to the finished cut again and photographs every join.
+  Upload to Claude:  for_claude/<title>_vNN_check.md  and the  joins_<title>_vNN_*.jpg  images.
+  Claude says either "approved" or gives you a new cut.json. Save it over the old one and repeat
+  steps 4-5. Each build makes a new version number; old ones are kept.
+
+
+STEP 6. OPEN IN PREMIERE PRO
+----------------------------
+  File > Import > choose the .xml. A sequence opens at your footage's frame size, every clip at 100 %.
+  Podcast (multicam): track V1 holds the chosen camera for each cut; the tracks above hold every camera
+  for the same moments, switched off. Turn one on to swap angles.
+  Clips look zoomed or shrunk? Premiere > Settings/Preferences > Media > Default Media Scaling = None,
+  then import again.
+  Keep the original video files where they are: the XML points at them.
+
+
+TROUBLESHOOTING
+---------------
+  "can't find ffmpeg / whisper-cli"  ->  the tools folder is missing: use the Releases zip, or step 1 manual.
+  "no Whisper model"                 ->  ggml-small.bin must be inside raw-cut/models/.
+  Cut sounds clipped at a word       ->  tell Claude the clip number from the report: it moves the cut.
+  Wrong person on screen (podcast)   ->  tell Claude the clip number: it switches the cam.
+  Wrong words heard (names, Hinglish)->  tell Claude the right spelling; meaning is never guessed.
+  Mac: "cannot be opened"            ->  step 1, the Open Anyway / xattr line.
+  Windows: window closes instantly   ->  right-click the .bat > Edit to see the paths, or run it from
+                                         Command Prompt to read the error.
+
+Licences of the bundled tools: THIRD_PARTY_LICENSES.txt
