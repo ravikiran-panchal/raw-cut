@@ -1,52 +1,40 @@
 #!/bin/bash
-# raw-cut: install the tools into mac/tools (macOS). Not needed when you used the Releases zip.
-# Downloads: standalone Python 3.12 (+ numpy, Pillow), static ffmpeg + ffprobe (Apple Silicon),
-# the Whisper small model (~490 MB). whisper-cli comes from Homebrew.
+# raw-cut: fetch the tools into mac/tools and the Whisper model into models/ (macOS).
+# The launchers run this by themselves the first time, so a plain "Code > Download ZIP" copy works.
+# Apple Silicon: one download of the ready-made tools from this project's GitHub release (~100 MB)
+# plus the Whisper small model (~490 MB). Intel Macs: Homebrew installs the tools instead.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(dirname "$HERE")"
-T="$HERE/tools"
-mkdir -p "$T/bin" "$ROOT/models"
-ARCH="$(uname -m)"
-PY_TAG="20261201"
-PY_VER="3.12.16"
+REL="https://github.com/ravikiran-panchal/raw-cut/releases/latest/download"
+mkdir -p "$ROOT/models"
+echo "raw-cut: first-time setup (needs internet, about 600 MB). This happens only once."
 
-if [ ! -x "$T/python/bin/python3" ]; then
-  if [ "$ARCH" = "arm64" ]; then PY_ARCH="aarch64-apple-darwin"; else PY_ARCH="x86_64-apple-darwin"; fi
-  echo "Python $PY_VER ($PY_ARCH) ..."
-  curl -fL "https://github.com/astral-sh/python-build-standalone/releases/download/$PY_TAG/cpython-$PY_VER+$PY_TAG-$PY_ARCH-install_only.tar.gz" -o "$T/py.tar.gz"
-  tar -xzf "$T/py.tar.gz" -C "$T" && rm "$T/py.tar.gz"
-fi
-"$T/python/bin/python3" -m pip install --quiet --upgrade numpy pillow
-
-if [ ! -x "$T/bin/ffmpeg" ] && ! command -v ffmpeg >/dev/null; then
-  if [ "$ARCH" = "arm64" ]; then
-    for t in ffmpeg ffprobe; do
-      echo "$t (static, Apple Silicon) ..."
-      curl -fL "https://ffmpeg.martin-riedl.de/redirect/latest/macos/arm64/snapshot/$t.zip" -o "$T/$t.zip"
-      unzip -o -q "$T/$t.zip" -d "$T/bin" && rm "$T/$t.zip"
-    done
-  elif command -v brew >/dev/null; then
-    brew install ffmpeg
-  else
-    echo "Intel Mac without Homebrew: install Homebrew (https://brew.sh), then run: brew install ffmpeg"; exit 1
+if [ "$(uname -m)" = "arm64" ]; then
+  if [ ! -x "$HERE/tools/python/bin/python3" ] || [ ! -x "$HERE/tools/bin/whisper-cli" ]; then
+    echo "Downloading the tools (ffmpeg, whisper.cpp, Python) ..."
+    curl -fL# "$REL/raw-cut-mac-tools.zip" -o "$ROOT/_tools.zip"
+    rm -rf "$HERE/tools"
+    unzip -o -q "$ROOT/_tools.zip" -d "$ROOT" && rm "$ROOT/_tools.zip"
   fi
-fi
-
-if [ ! -x "$T/bin/whisper-cli" ] && ! command -v whisper-cli >/dev/null; then
-  if command -v brew >/dev/null; then
-    brew install whisper-cpp
-  else
-    echo "whisper-cli: install Homebrew (https://brew.sh) and run 'brew install whisper-cpp',"
-    echo "or download raw-cut.zip from the GitHub Releases page (it has whisper-cli inside)."; exit 1
+  PY="$HERE/tools/python/bin/python3"
+else
+  echo "Intel Mac: installing the tools with Homebrew."
+  if ! command -v brew >/dev/null; then
+    echo "Install Homebrew first (https://brew.sh), then double-click the launcher again."; exit 1
   fi
+  brew install ffmpeg whisper-cpp python
+  PY="$(command -v python3)"
+  "$PY" -m pip install --quiet --user numpy pillow || "$PY" -m pip install --quiet --break-system-packages numpy pillow
 fi
 
 if ! ls "$ROOT/models"/ggml-*.bin >/dev/null 2>&1; then
-  echo "Whisper small model (~490 MB) ..."
-  curl -fL "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin" -o "$ROOT/models/ggml-small.bin"
+  echo "Downloading the Whisper small model (~490 MB) ..."
+  curl -fL# "$REL/ggml-small.bin" -o "$ROOT/models/ggml-small.bin.part" \
+    || curl -fL# "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin" -o "$ROOT/models/ggml-small.bin.part"
+  mv "$ROOT/models/ggml-small.bin.part" "$ROOT/models/ggml-small.bin"
 fi
 
 xattr -dr com.apple.quarantine "$ROOT" 2>/dev/null || true
-chmod +x "$HERE"/*.command "$T/bin/"* 2>/dev/null || true
-"$T/python/bin/python3" -I "$ROOT/engine/rawcut.py" doctor
+chmod +x "$HERE"/*.command "$HERE"/*.sh "$HERE/tools/bin/"* 2>/dev/null || true
+"$PY" -I "$ROOT/engine/rawcut.py" doctor

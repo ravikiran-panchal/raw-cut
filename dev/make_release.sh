@@ -78,6 +78,11 @@ chmod +x "$D/mac/"*.command "$D/mac/install_tools.sh" "$M/bin/"*
 echo "smoke test (mac bundle, Homebrew hidden from PATH)"
 env -i HOME="$HOME" PATH="/usr/bin:/bin" "$M/python/bin/python3" -I "$D/engine/rawcut.py" doctor
 
-echo "zip"
+echo "zips"
 (cd "$ROOT/dist" && zip -q -r -y raw-cut.zip raw-cut)
-ls -lh "$ROOT/dist/raw-cut.zip"
+(cd "$D" && zip -q -r -y "$ROOT/dist/raw-cut-mac-tools.zip" mac/tools && zip -q -r "$ROOT/dist/raw-cut-windows-tools.zip" windows/tools)
+cp "$D/models/ggml-small.bin" "$ROOT/dist/ggml-small.bin"
+cp "$D/raw-cut-skill.zip" "$ROOT/dist/raw-cut-skill.zip"
+ls -lh "$ROOT/dist/"*.zip "$ROOT/dist/ggml-small.bin"
+echo "Upload: gh release upload <tag> dist/raw-cut.zip dist/raw-cut-mac-tools.zip dist/raw-cut-windows-tools.zip dist/ggml-small.bin dist/raw-cut-skill.zip --clobber"
+echo "The launchers in a plain Code > Download ZIP copy fetch raw-cut-*-tools.zip and ggml-small.bin from releases/latest."
