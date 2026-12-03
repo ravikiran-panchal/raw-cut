@@ -10,12 +10,12 @@ Run doctor with the bundled Python:
 | macOS (Apple Silicon) | `mac/tools/python/bin/python3 -I engine/rawcut.py doctor` |
 | Windows | `windows\tools\python\python.exe -I engine\rawcut.py doctor` |
 
-It prints `READY` when ffmpeg, ffprobe, whisper-cli, numpy, Pillow and a Whisper model are all found. The download from the GitHub **Releases** page already contains everything, so doctor should say READY straight away. A `git clone` doesn't (the tools are too big for git), so install them:
+It prints `READY` when ffmpeg, ffprobe, whisper-cli, numpy, Pillow and a Whisper model are all found. The Releases zip already contains everything. A `git clone` or "Download ZIP" copy doesn't (the tools are too big for git): the double-click launchers fetch them on first run, or you run the installer below. It downloads `raw-cut-mac-tools.zip` / `raw-cut-windows-tools.zip` and `ggml-small.bin` from this project's latest GitHub release:
 
 ## 2. Install the tools (only if doctor is not READY)
-Ask the user first. This downloads about 300–800 MB from the tools' official sources.
-- **macOS:** `bash mac/install_tools.sh`. It fetches a standalone Python 3.12 with numpy and Pillow, static ffmpeg and ffprobe, and the Whisper small model. whisper-cli comes from Homebrew (`brew install whisper-cpp`) when Homebrew is there; otherwise the script says to use the Releases download. Apple Silicon is tested; Intel Macs use Homebrew for everything.
-- **Windows:** `powershell -ExecutionPolicy Bypass -File windows\install_tools.ps1`. It fetches a standalone Python 3.12 with numpy and Pillow, ffmpeg (gyan.dev essentials build), whisper.cpp (`whisper-bin-x64`) and the Whisper small model.
+Ask the user first. This downloads about 600 MB.
+- **macOS:** `bash mac/install_tools.sh` (Apple Silicon: the ready-made tools; Intel: Homebrew installs ffmpeg, whisper-cpp and Python).
+- **Windows:** `powershell -ExecutionPolicy Bypass -File windows\install_tools.ps1`.
 - macOS only: if a tool is blocked as "unidentified developer", run `xattr -dr com.apple.quarantine <this folder>` (the install script does this).
 - Then run doctor again. Don't continue until it says READY.
 

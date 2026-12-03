@@ -25,38 +25,35 @@ What's in the folder
 
 STEP 1. INSTALL (once)
 ----------------------
-Download raw-cut.zip from the project's GitHub "Releases" page (not the green "Code" button: that copy
-has no tools inside). Unzip it somewhere permanent, for example Documents/raw-cut.
+Download it either way. Both work.
+  A) Releases page: raw-cut.zip (about 700 MB). Everything is already inside; works offline after.
+  B) The green "Code" button > Download ZIP (small). The first time you double-click any launcher,
+     it downloads the tools and the speech model by itself (about 600 MB, needs internet, once).
+Unzip it somewhere permanent, for example Documents/raw-cut.
 
-MAC (Apple Silicon: M1, M2, M3, M4)
+MAC (Apple Silicon: M1 to M5)
   1. Open the raw-cut/mac folder.
-  2. The first time only, Mac will block the launchers because they're downloaded files:
+  2. The first time only, Mac blocks the launchers because they're downloaded files:
        Right-click "1 - Prepare.command" > Open > Open.
      If it still refuses: System Settings > Privacy & Security > scroll down > "Open Anyway".
      Or in Terminal, once:   xattr -dr com.apple.quarantine ~/Documents/raw-cut
      (change the path to wherever you unzipped it)
-  3. If a tool inside ("ffmpeg", "whisper-cli") is also blocked, use the same "Open Anyway" button, or the
-     xattr line above.
-  Intel Mac: the bundled tools are for Apple Silicon. Install Homebrew (brew.sh), then in Terminal:
-       brew install ffmpeg whisper-cpp python
-       python3 -m pip install numpy pillow
-  and the launchers will use those instead.
+  3. Code-button copy: a Terminal window shows "first-time setup" and downloads the tools. Wait for
+     READY; then it carries on to step 2 below. This happens only once.
+  Intel Mac: the launcher installs the tools with Homebrew instead. Install Homebrew first
+     (https://brew.sh), then double-click the launcher.
 
 WINDOWS (10 or 11, 64-bit)
   1. Open the raw-cut\windows folder.
   2. Double-click "1 - Prepare.bat". If Windows shows "Windows protected your PC":
        More info > Run anyway.
-  Nothing else to install.
+  3. Code-button copy: the window shows "first-time setup" and downloads the tools. Wait for READY;
+     then it carries on. This happens only once.
 
-If you got the folder from "git clone" instead of the Releases zip, the tools aren't inside. Either
-download the Releases zip, or install them manually:
-  Mac:     bash mac/install_tools.sh          (Terminal, from the raw-cut folder)
-  Windows: right-click windows\install_tools.ps1 > Run with PowerShell
-  Manual, any system: put these in mac/tools/bin (or windows\tools\bin):
-     ffmpeg + ffprobe   https://ffmpeg.org/download.html
-     whisper-cli        https://github.com/ggml-org/whisper.cpp/releases
-  put ggml-small.bin in models/   https://huggingface.co/ggerganov/whisper.cpp (file: ggml-small.bin)
-  and install Python 3.10+ with:  pip install numpy pillow
+No internet on the editing machine? Use download A (Releases), or download these three files from the
+Releases page on another computer and unzip/copy them into the raw-cut folder:
+  raw-cut-mac-tools.zip or raw-cut-windows-tools.zip  ->  unzip inside raw-cut/ (it fills mac/tools or windows/tools)
+  ggml-small.bin                                      ->  put in raw-cut/models/
 
 
 STEP 2. PREPARE YOUR FOOTAGE
@@ -130,8 +127,9 @@ STEP 6. OPEN IN PREMIERE PRO
 
 TROUBLESHOOTING
 ---------------
-  "can't find ffmpeg / whisper-cli"  ->  the tools folder is missing: use the Releases zip, or step 1 manual.
-  "no Whisper model"                 ->  ggml-small.bin must be inside raw-cut/models/.
+  "can't find ffmpeg / whisper-cli"  ->  setup didn't finish: double-click a launcher again (needs internet),
+                                         or use the Releases zip, or the "No internet" files in step 1.
+  "no Whisper model"                 ->  ggml-small.bin must be inside raw-cut/models/ (launcher fetches it).
   Cut sounds clipped at a word       ->  tell Claude the clip number from the report: it moves the cut.
   Wrong person on screen (podcast)   ->  tell Claude the clip number: it switches the cam.
   Wrong words heard (names, Hinglish)->  tell Claude the right spelling; meaning is never guessed.

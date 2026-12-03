@@ -5,7 +5,9 @@ Raw talking-head or podcast footage in, a tight content cut out: fumbles and fal
 Works with **Claude Code** (Claude runs everything) and with the **free Claude chat** (you double-click three launchers; Claude makes the editorial decisions).
 
 ## Get it
-Download **raw-cut.zip** from [Releases](../../releases). It has a `mac/` and a `windows/` folder with every tool inside (ffmpeg, whisper.cpp, Python, the speech model): nothing else to install. The source code alone (green Code button) has no tools: see `SOP.txt` to install them.
+Either download works, with nothing to install by hand:
+- **Code > Download ZIP** (small): the first double-click of any launcher in `mac/` or `windows/` downloads the tools (ffmpeg, whisper.cpp, Python) and the speech model from this project's release, once (~600 MB, needs internet).
+- **raw-cut.zip** from [Releases](../../releases) (~700 MB): everything already inside, works offline.
 
 ## Start here
 - People: **`SOP.txt`**, step by step.
