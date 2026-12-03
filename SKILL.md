@@ -37,7 +37,7 @@ PY engine/rawcut.py check JOB
 - Anything to leave out.
 - Optional, makes the hook far better: the creator's channel or handle, or a few of their best and worst performing shorts (step 3a).
 - Other cuts already made from this footage (don't repeat their hook or payoff).
-- The language. `auto` works; Hinglish or Hindi speakers may want `hi` (Devanagari) or `en` (Roman letters, may translate).
+- The language. `auto` suits one-language footage. **Hinglish:** use `en`. With the bundled small model, `auto` and `hi` loop and garble mixed speech, and `en` gives clean timing but writes some Hindi phrases as an English *translation*. Cut decisions and timings are still right, but a translated line is not a quote: never present it as the speaker's exact words (captions, on-screen text) without saying so. For literal Hinglish, the user can add `ggml-large-v3-turbo.bin` (about 1.6 GB, from huggingface.co/ggerganov/whisper.cpp) to `models/`, and raw-cut uses it automatically.
 
 ## 1. Prepare
 Run prepare, or have the user run `1 - Prepare`. It makes a job folder:

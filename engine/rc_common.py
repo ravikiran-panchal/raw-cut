@@ -55,7 +55,8 @@ def model_path(explicit=None):
         return str(p)
     if os.environ.get("RAWCUT_MODEL"):
         return model_path(os.environ["RAWCUT_MODEL"])
-    for name in ("ggml-small.bin", "ggml-small-q5_1.bin", "ggml-medium.bin", "ggml-large-v3-turbo.bin"):
+    # a bigger model the user added on purpose wins over the bundled small one
+    for name in ("ggml-large-v3-turbo.bin", "ggml-large-v3.bin", "ggml-medium.bin", "ggml-small.bin", "ggml-small-q5_1.bin"):
         p = ROOT / "models" / name
         if p.exists():
             return str(p)

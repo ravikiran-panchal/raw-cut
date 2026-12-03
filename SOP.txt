@@ -65,8 +65,11 @@ STEP 2. PREPARE YOUR FOOTAGE
   2. Drag your video file(s) into the window, press Enter.
        - Several files? It asks whether they're cameras of the SAME moment (podcast cams: answer y)
          or separate clips/takes from one camera (answer n). For clips, drag them in the order they were shot.
-  3. Language: press Enter for auto. Hindi or Hinglish speakers: "hi" gives Hindi script, "en" gives
-     English letters.
+  3. Language: press Enter for auto (one language). Hinglish: type "en". The bundled model then
+     writes some Hindi phrases as an English translation: the cut and its timing are right, but don't
+     copy those lines into captions as if they were the exact words. Want literal Hinglish? Download
+     ggml-large-v3-turbo.bin (about 1.6 GB) from https://huggingface.co/ggerganov/whisper.cpp into
+     raw-cut/models/: it's used automatically (slower, more accurate).
   4. Target length: press Enter for 60 seconds, or type another number.
   5. Wait. Roughly 1-3 minutes per 10 minutes of footage on a recent Mac; slower on older PCs.
   It makes a job folder next to your video, called  <video name>_rawcut,  and opens its  for_claude  folder.

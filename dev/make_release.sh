@@ -39,6 +39,17 @@ for f in "$M/bin/whisper-cli" "$M/bin/"*.dylib "$M/bin/"*.so; do
   case "$f" in *.dylib) install_name_tool -id "@loader_path/$(basename "$f")" "$f" ;; esac
   codesign --force -s - "$f" 2>/dev/null
 done
+# ggml has Homebrew's backend folder compiled in: on a Mac that also has Homebrew ggml it would load both copies
+# and crash. Point that path at a folder that never exists (same length), so only the bundled backends load.
+"$M/python/bin/python3" - "$M/bin/libggml.1.dylib" <<'PY'
+import re, sys
+p = sys.argv[1]; b = open(p, "rb").read()
+m = re.search(rb"/opt/homebrew/Cellar/ggml/[^\x00]*/libexec", b)
+if m:
+    old = m.group(0); new = (b"/var/empty/raw-cut-none/" + b"x" * len(old))[:len(old)]
+    open(p, "wb").write(b.replace(old, new)); print("patched backend dir", old.decode())
+PY
+codesign --force -s - "$M/bin/libggml.1.dylib"
 if otool -L "$M/bin/whisper-cli" "$M/bin/"*.dylib "$M/bin/"*.so | grep -q /opt/homebrew; then
   echo "ERROR: a Homebrew path is still linked"; otool -L "$M/bin/"* | grep /opt/homebrew; exit 1
 fi
@@ -53,6 +64,9 @@ unzip -o -q "$C/ffmpeg-win.zip" -d "$X/ff"; find "$X/ff" \( -name ffmpeg.exe -o 
 find "$X/ff" -maxdepth 2 -name "LICENSE*" -exec cp {} "$WT/FFMPEG_LICENSE.txt" \; -quit
 unzip -o -q "$C/whisper-win.zip" -d "$X/wh"; find "$X/wh" \( -name "*.exe" -o -name "*.dll" \) -exec cp {} "$WT/bin/" \;
 rm -rf "$X"
+# keep only what raw-cut runs (whisper-cli + its DLLs, ffmpeg, ffprobe)
+find "$WT/bin" -name "*.exe" ! -name whisper-cli.exe ! -name ffmpeg.exe ! -name ffprobe.exe -delete
+rm -f "$WT/bin/llama.dll" "$WT/bin/parakeet.dll"
 
 echo "model + claude.ai skill zip"
 cp "$C/ggml-small.bin" "$D/models/"
